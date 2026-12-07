@@ -237,9 +237,7 @@ const VerificacionIASection = ({ onCambio }: Props) => {
                   <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Motivos</h4>
                   {!caso.autoriza_ia ? (
                     <p className="text-sm text-muted-foreground">El proveedor no autorizó el análisis con IA. Revisa los documentos manualmente.</p>
-                  ) : caso.error_ia && !caso.motivos.length ? (
-                    <p className="text-sm text-warning flex items-center gap-1.5"><AlertTriangle className="size-4" />{caso.error_ia}</p>
-                  ) : caso.motivos.length === 0 ? (
+                  ) : caso.motivos.length === 0 && !caso.error_ia ? (
                     <p className="text-sm text-success flex items-center gap-1.5"><ShieldCheck className="size-4" />La IA no encontró problemas.</p>
                   ) : (
                     <ul className="space-y-1.5">
@@ -250,6 +248,13 @@ const VerificacionIASection = ({ onCambio }: Props) => {
                         </li>
                       ))}
                     </ul>
+                  )}
+                  {caso.autoriza_ia && caso.error_ia && (
+                    <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm space-y-1.5">
+                      <p className="font-medium text-foreground flex items-center gap-1.5"><AlertTriangle className="size-4 text-warning" />La IA no pudo evaluar este caso</p>
+                      {caso.error_ayuda && <p className="text-foreground">{caso.error_ayuda}</p>}
+                      <p className="text-xs text-muted-foreground font-mono break-words">{caso.error_ia}</p>
+                    </div>
                   )}
                 </section>
 

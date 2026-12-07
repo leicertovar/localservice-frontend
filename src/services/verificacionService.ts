@@ -30,7 +30,9 @@ export interface CasoVerificacion {
   modelo_ia: string | null
   evaluado_ia_en: string | null
   intentos_ia: number
+  /** Error técnico de la última evaluación fallida y la causa probable. */
   error_ia: string | null
+  error_ayuda: string | null
   porcentaje_coincidencia: number | null
   comparacion: {
     registro: LecturaIdentidad
