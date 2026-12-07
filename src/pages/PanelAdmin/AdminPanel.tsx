@@ -1,30 +1,25 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Users, ShieldCheck, MessageSquare, BarChart3, LogOut, Bell, AlertTriangle, FileText, Mail, Phone, Calendar, Star } from "lucide-react";
+import { Users, ShieldCheck, MessageSquare, BarChart3, LogOut, Bell, AlertTriangle, Mail, Phone, Calendar, Star } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { storageUrl } from "@/lib/api";
 import NotificationsPanel from "@/components/reusable/NotificationsPanel";
 import {
   obtenerUsuariosAdmin,
   eliminarUsuarioAdmin,
-  aprobarProveedorAdmin,
-  rechazarProveedorAdmin,
   obtenerEstadisticasAdmin
 } from '@/services/authService'
 import { obtenerResenasReportadas, moderarResena, eliminarResena, type Resena } from '@/services/resenaService'
 import { listarDisputas, resolverDisputa } from '@/services/reservaService'
 import { obtenerNotificaciones } from '@/services/notificacionService'
 import UsuariosSection from "./sections/UsuariosSection";
-import VerificacionSection from "./sections/VerificacionSection";
+import VerificacionIASection from "./sections/VerificacionIASection";
 import ResenasSection from "./sections/ResenasSection";
 import ResenasAtipicasSection from "./sections/ResenasAtipicasSection";
 import FotosDenunciadasSection from "./sections/FotosDenunciadasSection";
@@ -55,7 +50,6 @@ interface UserData {
 }
 
 /** Los documentos llegan como enlaces firmados ("…?formato=png&…") o rutas antiguas ("….png"). */
-const esImagen = (url: string) => /\.(jpg|jpeg|png|webp)$/i.test(url.split('?')[0]) || /[?&]formato=(jpg|png)(&|$)/.test(url);
 
 const AdminPanel = () => {
   const [users, setUsers] = useState<UserData[]>([]);
@@ -64,8 +58,6 @@ const AdminPanel = () => {
   const [notifCount, setNotifCount] = useState(0);
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<UserData | null>(null);
-  const [docsDialogUser, setDocsDialogUser] = useState<UserData | null>(null);
-  const [notaRechazo, setNotaRechazo] = useState("");
   const [resenasReportadas, setResenasReportadas] = useState<Resena[]>([]);
   const [disputas, setDisputas] = useState<any[]>([]);
   const [notaResolucion, setNotaResolucion] = useState("");
@@ -185,43 +177,6 @@ const AdminPanel = () => {
       toast({
         title: "Error al eliminar usuario",
         description: err.response?.data?.mensaje || "No se pudo procesar la eliminación.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleVerify = async (userId: string | number) => {
-    try {
-      await aprobarProveedorAdmin(userId);
-      toast({
-        title: "Proveedor verificado exitosamente",
-        description: "La cuenta ha sido habilitada y se ha enviado la notificación por correo SMTP."
-      });
-      await cargarDatos();
-    } catch (err: any) {
-      toast({
-        title: "Error en aprobación",
-        description: err.response?.data?.mensaje || "No se pudo habilitar al proveedor.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleRejectVerification = async (userId: string | number, nota?: string) => {
-    try {
-      await rechazarProveedorAdmin(userId, nota);
-      toast({
-        title: "Verificación rechazada",
-        description: "La solicitud ha sido rechazada y el proveedor fue notificado por correo.",
-        variant: "destructive"
-      });
-      setDocsDialogUser(null);
-      setNotaRechazo("");
-      await cargarDatos();
-    } catch (err: any) {
-      toast({
-        title: "Error al rechazar",
-        description: err.response?.data?.mensaje || "No se pudo completar la operación.",
         variant: "destructive"
       });
     }
@@ -353,12 +308,7 @@ const AdminPanel = () => {
           </TabsContent>
 
           <TabsContent value="verificacion">
-            <VerificacionSection
-              pendingVerifications={pendingVerifications}
-              onVerify={handleVerify}
-              onReject={handleRejectVerification}
-              onViewDocs={setDocsDialogUser}
-            />
+            <VerificacionIASection onCambio={cargarDatos} />
           </TabsContent>
 
           <TabsContent value="resenas">
@@ -450,85 +400,6 @@ const AdminPanel = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Dialog: Documentos de Verificación */}
-      <Dialog open={docsDialogUser !== null} onOpenChange={open => { if (!open) { setDocsDialogUser(null); } }}>
-        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Documentos del Proveedor</DialogTitle>
-            <DialogDescription>Revisa los documentos cargados por {docsDialogUser?.name}.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="p-3 bg-muted rounded-lg text-sm space-y-1">
-              <p><strong>Proveedor:</strong> {docsDialogUser?.name}</p>
-              <p><strong>Email:</strong> {docsDialogUser?.email}</p>
-              <p><strong>Categoría:</strong> {docsDialogUser?.categoria_servicio || "No especificada"}</p>
-              <p>
-                <strong>Coincidencia con la cédula:</strong>{' '}
-                {docsDialogUser?.coincidencia != null
-                  ? `${docsDialogUser.coincidencia}% (${docsDialogUser.metodo_lectura === 'mrz' ? 'cédula digital, MRZ' : 'cédula amarilla, código PDF417'})`
-                  : 'Sin lectura automática'}
-              </p>
-            </div>
-            {[
-              { label: docsDialogUser?.doc_cedula_reverso ? 'Cédula · frente' : 'Cédula de Ciudadanía', url: docsDialogUser?.doc_cedula },
-              ...(docsDialogUser?.doc_cedula_reverso ? [{ label: 'Cédula · reverso', url: docsDialogUser.doc_cedula_reverso }] : []),
-              { label: 'RUT', url: docsDialogUser?.doc_rut },
-              { label: 'Diploma / Certificado', url: docsDialogUser?.doc_diploma },
-            ].map(({ label, url }) => (
-              <div key={label} className="space-y-2">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{label}</p>
-                {url ? (
-                  esImagen(url) ? (
-                    <img
-                      src={storageUrl(url)}
-                      alt={label}
-                      className="w-full rounded-lg border max-h-56 object-contain bg-muted"
-                    />
-                  ) : (
-                    <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <FileText className="w-5 h-5 text-primary" />
-                        <p className="text-sm font-medium text-foreground">{label} (PDF)</p>
-                      </div>
-                      <a
-                        href={storageUrl(url)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs bg-primary text-primary-foreground font-semibold px-3 py-1.5 rounded-md hover:bg-primary/90 transition-colors"
-                      >
-                        Abrir ↗
-                      </a>
-                    </div>
-                  )
-                ) : (
-                  <div className="flex items-center gap-2 p-3 bg-destructive/10 text-destructive rounded-lg">
-                    <AlertTriangle className="w-4 h-4" />
-                    <p className="text-xs font-medium">No cargado</p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <div className="space-y-3 pt-2">
-            <Label className="text-sm font-medium">Nota de rechazo (opcional)</Label>
-            <Textarea
-              placeholder="Indica el motivo del rechazo para notificar al proveedor..."
-              value={notaRechazo}
-              onChange={e => setNotaRechazo(e.target.value)}
-              className="rounded-xl border-border/70 resize-none"
-              rows={3}
-            />
-            <div className="flex gap-2 justify-end">
-              <Button variant="outline" onClick={() => setDocsDialogUser(null)}>Cerrar</Button>
-              {docsDialogUser && (
-                <Button variant="destructive" onClick={() => handleRejectVerification(docsDialogUser.id, notaRechazo || undefined)}>
-                  Rechazar con nota
-                </Button>
-              )}
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
