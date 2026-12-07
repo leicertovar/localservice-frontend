@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { obtenerPerfilUsuario, estaAutenticado } from '@/services/authService';
+import AvisoLegalPendiente from '@/components/legal/AvisoLegalPendiente';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -44,7 +45,8 @@ export const ProtectedRoute = ({ children, rolRequerido }: ProtectedRouteProps) 
   }
 
   // Si pasa todas las validaciones de seguridad, renderizar la pantalla interna
-  return <>{children}</>;
+  // Términos o política sin aceptar (Google, usuarios anteriores o versión nueva): se piden encima del panel
+  return <>{children}<AvisoLegalPendiente /></>;
 };
 
 export default ProtectedRoute;
