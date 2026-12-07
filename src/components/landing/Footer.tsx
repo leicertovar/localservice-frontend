@@ -48,9 +48,14 @@ const Footer = () => {
           <div>
             <h4 className="font-bold text-foreground mb-5 text-sm tracking-tight">Empresa</h4>
             <ul className="space-y-3">
-              {["Sobre Nosotros", "Blog", "Términos de Uso", "Política de Privacidad"].map(item => (
+              {[
+                { item: "Sobre Nosotros", href: "#" },
+                { item: "Blog", href: "#" },
+                { item: "Términos y Condiciones", href: "/terminos" },
+                { item: "Política de Tratamiento de Datos", href: "/privacidad" },
+              ].map(({ item, href }) => (
                 <li key={item}>
-                  <a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">
+                  <a href={href} className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">
                     {item}
                   </a>
                 </li>

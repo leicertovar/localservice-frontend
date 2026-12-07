@@ -9,6 +9,7 @@ import ProviderDetail from "./pages/PanelCliente/ProviderDetail";
 import ProviderPanel from "./pages/PanelProveedor/ProviderPanel";
 import AdminPanel from "./pages/PanelAdmin/AdminPanel";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import PaginaLegal from "./pages/Legal/PaginaLegal";
 
 const AppRoutes = () => (
   <Routes>
@@ -17,6 +18,9 @@ const AppRoutes = () => (
     <Route path="/login" element={<Login />} />
     <Route path="/registro" element={<Register />} />
     <Route path="/recuperar-contrasena" element={<ResetPassword />} />
+    {/* documentos legales (públicos) */}
+    <Route path="/terminos" element={<PaginaLegal documento="terminos" />} />
+    <Route path="/privacidad" element={<PaginaLegal documento="privacidad" />} />
     {/* rutas del cliente */}
     <Route path="/cliente" element={
       <ProtectedRoute rolRequerido="cliente">

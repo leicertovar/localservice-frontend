@@ -36,6 +36,11 @@ const Register = () => {
   const [zona, setZona] = useState<ZonaTrabajo>(zonaInicial());
   const [errorZona, setErrorZona] = useState<string>();
   const [errorUbicacion, setErrorUbicacion] = useState<string>();
+  // Ley 1581 de 2012: términos y política (todos), datos sensibles (proveedor) e IA (opcional)
+  const [aceptaTerminos, setAceptaTerminos] = useState(false);
+  const [autorizaSensibles, setAutorizaSensibles] = useState(false);
+  const [autorizaIa, setAutorizaIa] = useState(false);
+  const [errorLegal, setErrorLegal] = useState<string>();
 
   const manejarRegistro = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,9 +48,15 @@ const Register = () => {
       toast({ title: "Error de contraseñas", description: "Las contraseñas no coinciden.", variant: "destructive" });
       return;
     }
+    if (!aceptaTerminos || (role === "proveedor" && !autorizaSensibles)) {
+      setErrorLegal(!aceptaTerminos
+        ? "Debes aceptar los términos y la política de datos."
+        : "Debes autorizar el uso de tus documentos para verificar tu identidad.");
+      return;
+    }
     setIsLoading(true);
     try {
-      const datos: any = { ...form, rol: role };
+      const datos: any = { ...form, rol: role, acepta_terminos: 1 };
       if (role === "proveedor") {
         datos.categoria_servicio = form.categoria_servicio;
         if (!zona.ubicacion || zona.barrios.length === 0) {
@@ -65,6 +76,8 @@ const Register = () => {
           setIsLoading(false);
           return;
         }
+        datos.autoriza_datos_sensibles = 1;
+        datos.autoriza_analisis_ia = autorizaIa ? 1 : 0;
         datos.doc_cedula  = docCedula;
         datos.doc_rut     = docRut;
         datos.doc_diploma = docDiploma;
@@ -331,6 +344,41 @@ const Register = () => {
                   <Input type="password" placeholder="Repite tu contraseña" value={form.password_confirmation}
                     onChange={e => setForm(p => ({ ...p, password_confirmation: e.target.value }))} required className={inputClass} />
                 </div>
+              </div>
+
+              <div className="space-y-3 pt-1">
+                <label className="flex items-start gap-3 text-sm text-foreground cursor-pointer">
+                  <input type="checkbox" checked={aceptaTerminos}
+                    onChange={e => { setAceptaTerminos(e.target.checked); setErrorLegal(undefined); }}
+                    aria-invalid={Boolean(errorLegal && !aceptaTerminos)}
+                    className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--primary))]" />
+                  <span>
+                    Acepto los <a href="/terminos" target="_blank" rel="noreferrer" className="text-primary font-semibold underline underline-offset-2">Términos y Condiciones</a> y
+                    la <a href="/privacidad" target="_blank" rel="noreferrer" className="text-primary font-semibold underline underline-offset-2">Política de Tratamiento de Datos</a>.
+                  </span>
+                </label>
+                {role === "proveedor" && (
+                  <>
+                    <label className="flex items-start gap-3 text-sm text-foreground cursor-pointer">
+                      <input type="checkbox" checked={autorizaSensibles}
+                        onChange={e => { setAutorizaSensibles(e.target.checked); setErrorLegal(undefined); }}
+                        aria-invalid={Boolean(errorLegal && aceptaTerminos && !autorizaSensibles)}
+                        className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--primary))]" />
+                      <span>
+                        Autorizo el uso de mi cédula (incluye mi foto y datos sensibles) solo para verificar mi identidad.
+                      </span>
+                    </label>
+                    <label className="flex items-start gap-3 text-sm text-foreground cursor-pointer">
+                      <input type="checkbox" checked={autorizaIa} onChange={e => setAutorizaIa(e.target.checked)}
+                        className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--primary))]" />
+                      <span>
+                        <span className="font-medium">Opcional:</span> verificar mis documentos con inteligencia artificial para aprobarme más rápido.
+                        <span className="block text-[12px] text-muted-foreground mt-0.5">Si no lo marcas, una persona revisa tus documentos.</span>
+                      </span>
+                    </label>
+                  </>
+                )}
+                {errorLegal && <p role="alert" className="text-[12px] text-destructive font-medium">{errorLegal}</p>}
               </div>
 
               <Button
