@@ -1,73 +1,150 @@
-# Frontend de LocalService
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/assets/brand/horizontal-invertido.svg">
+    <img src="src/assets/brand/horizontal.svg" alt="LocalService" width="360">
+  </picture>
+</p>
 
-El frontend de LocalService es una aplicación moderna desarrollada con **React**, **TypeScript** y **Vite**.
-Su objetivo principal es proporcionar una experiencia de usuario fluida para la conexión entre clientes y proveedores de servicios locales.
+<h3 align="center">Aplicación web de LocalService</h3>
 
-## Enlaces del Proyecto
+<p align="center">
+  Plataforma para encontrar y contratar proveedores de servicios locales verificados,
+  con paneles para clientes, proveedores y administradores.
+</p>
 
-- Tablero de Jira: [Tablero Jira](https://servicioslocales.atlassian.net/jira/software/projects/SCRUM/boards/1?atlOrigin=eyJpIjoiM2ZiYzBkMDFlOTNiNDY1NWEwMGExZWMzY2Y1NjBlZDIiLCJwIjoiaiJ9)  
-- Página web desplegada: [LocalService](http://localservice.ds2.eleueleo.com)  
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white">
+  <a href="https://local-service.site"><img alt="Sitio" src="https://img.shields.io/badge/demo-local--service.site-1a75ee"></a>
+</p>
 
-## Integrantes del Grupo
+---
 
-- Leicer Tovar chiripua 2279391 
-- Isabel Sofía montaño Riascos 2366347 
-- Wuendi Nayelhi Rodríguez plaza 2366710
+## Enlaces del proyecto
 
-## 🚀 Características Principales
+| Recurso | Enlace |
+|---|---|
+| Tablero de Jira | [Tablero Jira · SCRUM](https://servicioslocales.atlassian.net/jira/software/projects/SCRUM/boards/1?atlOrigin=eyJpIjoiM2ZiYzBkMDFlOTNiNDY1NWEwMGExZWMzY2Y1NjBlZDIiLCJwIjoiaiJ9) |
+| Página web desplegada | [local-service.site](https://local-service.site) · [localservice.ds2.eleueleo.com](http://localservice.ds2.eleueleo.com) |
+| API | [localservice-api.up.railway.app](https://localservice-api.up.railway.app) |
+| Repositorios relacionados | `localservice-backend` (API Laravel) · `localservice-movil` (app Android) |
 
-*   **Autenticación Dual**: Maneja el registro e inicio de sesión tanto para **Clientes** como para **Proveedores**.
-*   **Dashboard Diferenciado**: Ofrece vistas y funcionalidades distintas según el tipo de usuario (Clientes, Proveedores y Administradores).
-*   **Gestión de Perfiles**: Permite a los usuarios editar su información personal y, en el caso de proveedores, la información específica de su servicio.
-*   **Servicios**: Facilita la creación, edición y visualización de servicios ofrecidos por los proveedores.
-*   **Validación de Documentos**: Los proveedores deben subir un documento de respaldo al registrarse, el cual es verificado por el administrador.
-*   **Tematización**: Sistema de temas con modo oscuro/claro gestionado por usuario y tema global del sistema.
-*   **Historial de Transacciones**: Visualización de pagos realizados por clientes y cobros registrados por proveedores.
+## Integrantes del grupo
 
-## 🛠️ Stack Tecnológico
+| Integrante | Código |
+|---|---|
+| Leicer Tovar Chiripua | 2279391 |
+| Isabel Sofía Montaño Riascos | 2366347 |
+| Wuendi Nayelhi Rodríguez Plaza | 2366710 |
 
-*   **React 18+** - Biblioteca principal para la interfaz de usuario.
-*   **TypeScript** - Sistema de tipos para JavaScript.
-*   **Vite** - Entorno de desarrollo y empaquetador.
-*   **Tailwind CSS 4** - Framework CSS utility-first.
-*   **Shadcn UI** - Componentes de interfaz de usuario accesibles y personalizados.
-*   **Axios** - Cliente HTTP para comunicación con la API REST.
-*   **Lucide-React** - Biblioteca de iconos.
-*   **Zustand** - Gestión de estado global.
+---
 
-## 📝 Requisitos Previos
+## Funcionalidades
 
-*   Node.js (v16 o superior recomendado)
-*   npm (o yarn/pnpm)
-*   Backend de LocalService corriendo (API REST de Laravel)
+**Clientes**
+- Búsqueda de proveedores por categoría, ubicación y calificación.
+- Solicitudes de servicio, comparación de cotizaciones y seguimiento del estado.
+- Chat en tiempo real con el proveedor, reseñas con fotos y reporte de problemas.
 
-## 🏁 Instalación y Ejecución
+**Proveedores**
+- Registro con documentos (cédula, RUT y diploma) y verificación de identidad.
+- Gestión de servicios, mapa de solicitudes, agenda y cotizaciones.
+- Historial de trabajos, reseñas recibidas y disputas.
 
-1.  **Clonar el repositorio** (o descargar el código fuente).
+**Administradores**
+- **Verificación de proveedores con IA**: casos por estado, puntaje de confianza, motivos por
+  gravedad, comparación Registro / Teléfono / IA, documentos lado a lado, *Volver a evaluar* y
+  métrica de acuerdo entre la IA y el administrador.
+- Gestión de usuarios, moderación de reseñas y fotos denunciadas, reseñas atípicas, disputas y estadísticas.
 
-2.  **Instalar dependencias**:
-    ```bash
-    npm install
-    ```
+**Transversal**
+- Inicio de sesión con correo o Google, tema claro y oscuro, notificaciones.
+- Términos de servicio y política de tratamiento de datos (`/terminos`, `/privacidad`) con
+  aceptación obligatoria de nuevas versiones.
 
-3.  **Configuración de Variables de Entorno**:
-    Crea un archivo `.env` en la raíz del proyecto a partir del `.env.example` (si existe) y configura las siguientes variables:
-    ```env
-    VITE_API_URL=http://localhost:8000/api
-    ```
-    *Asegúrate de que `VITE_API_URL` apunte a la URL de tu API Laravel (ej. `http://localhost:8000/api`).*
+## Tecnologías
 
-4.  **Iniciar el servidor de desarrollo**:
-    ```bash
-    npm run dev
-    ```
+| Área | Herramientas |
+|---|---|
+| Interfaz | React 18 · TypeScript · Vite |
+| Estilos y componentes | Tailwind CSS 3 · shadcn/ui (Radix) · lucide-react |
+| Datos | Axios |
+| Mapas | Leaflet (OpenStreetMap), en el panel del proveedor |
+| Tiempo real | Laravel Echo + Pusher JS (Laravel Reverb) |
+| Gráficas | Recharts |
+| Pruebas | Vitest |
 
-5.  **Acceder a la aplicación**:
-    Abre tu navegador y ve a `http://localhost:8080` (o el puerto que indique Vite).
+## Estructura
 
-## 📖 Comandos Útiles
+```
+src/
+├── assets/brand/        # Logos (isotipo, logotipo, imagotipo y horizontal, con versión invertida)
+├── components/          # brand, auth, landing, legal, reusable y ui (shadcn)
+├── pages/
+│   ├── Autenticacion/   # Inicio de sesión y registro
+│   ├── PanelCliente/
+│   ├── PanelProveedor/
+│   ├── PanelAdmin/      # sections/ por pestaña (VerificacionIASection, Resenas, Disputas…)
+│   └── Legal/           # Términos y política de datos
+├── services/            # Llamadas a la API por módulo
+└── lib/api.ts           # Cliente Axios y URL de archivos
+```
 
-*   `npm run dev`: Inicia el servidor en modo de desarrollo.
-*   `npm run build`: Compila la aplicación para producción.
-*   `npm run preview`: Previsualiza la compilación de producción localmente.
-*   `npm run lint`: Ejecuta el linter para verificar el código.
+---
+
+## Puesta en marcha local
+
+### Requisitos
+
+- Node.js 20 o superior y npm
+- El [backend de LocalService](../localservice-backend) corriendo (por defecto en `http://localhost:8000`)
+
+### Instalación
+
+```bash
+npm install
+```
+
+Crea un archivo `.env` en la raíz:
+
+```env
+VITE_API_URL=http://localhost:8000          # sin /api: el cliente lo agrega
+VITE_GOOGLE_CLIENT_ID=tu-client-id.apps.googleusercontent.com
+VITE_REVERB_APP_KEY=clave-de-reverb
+VITE_REVERB_HOST=localhost
+VITE_REVERB_PORT=6001
+VITE_REVERB_SCHEME=http
+```
+
+```bash
+npm run dev                                  # http://localhost:8080
+```
+
+> El backend solo acepta peticiones (CORS) desde `FRONTEND_URL`, que por defecto es
+> `http://localhost:8080`. Usa ese puerto en desarrollo.
+
+## Comandos útiles
+
+| Comando | Descripción |
+|---|---|
+| `npm run dev` | Servidor de desarrollo en el puerto 8080 |
+| `npm run build` | Compilación de producción en `dist/` |
+| `npm run preview` | Sirve localmente la compilación de producción |
+| `npm run lint` | Revisa el código con ESLint |
+| `npm test` | Ejecuta las pruebas con Vitest |
+
+## Identidad visual
+
+| Elemento | Valor |
+|---|---|
+| Azul marino | `#132651` |
+| Azul | `#1a75ee` |
+| Componente de logo | `<Logo />` en `src/components/brand` |
+
+Los originales editables están en `design/logos-originales`.
+
+---
+
+<p align="center"><sub>Proyecto académico · LocalService © 2026</sub></p>
